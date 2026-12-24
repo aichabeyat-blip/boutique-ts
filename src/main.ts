@@ -66,8 +66,20 @@ function creerCarte(produit: Produit): HTMLElement {
 }
 
 function afficherCatalogue(): void {
+  const produits = produitsAffiches();
+
+  if (produits.length === 0) {
+    const message = document.createElement("p");
+
+    message.textContent =
+      "Aucun produit ne correspond à votre recherche.";
+
+    zoneCatalogue.replaceChildren(message);
+    return;
+  }
+
   zoneCatalogue.replaceChildren(
-    ...catalogue.map(creerCarte)
+    ...produits.map(creerCarte)
   );
 }
 import {
@@ -122,4 +134,30 @@ function afficherPanier(): void {
 }
 afficherCatalogue();
 afficherPanier();
+function produitsAffiches(): Produit[] {
+  const recherche = champRecherche.value
+    .trim()
+    .toLowerCase();
+
+  const categorie = filtreCategorie.value;
+
+  return catalogue.filter(produit => {
+    const correspondCategorie =
+      categorie === "toutes" ||
+      produit.categorie === categorie;
+
+    const correspondRecherche =
+      produit.nom.toLowerCase().includes(recherche);
+
+    return correspondCategorie && correspondRecherche;
+  });
+}
+
+champRecherche.addEventListener("input", () => {
+  afficherCatalogue();
+});
+
+filtreCategorie.addEventListener("change", () => {
+  afficherCatalogue();
+});
 
