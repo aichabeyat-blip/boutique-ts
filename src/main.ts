@@ -3,6 +3,14 @@ import "./style.css"
 import { catalogue } from "./catalogue"
 import { formatPrix } from "./outile"
 import type { Produit } from "./types"
+import {
+  ajouterAuPanier,
+  retirerDuPanier,
+  nombreArticles,
+  totalPanier,
+  quantiteDans,
+  changerQuantite
+} from "./panier";
 function trouver<T extends HTMLElement>(selecteur: string): T {
   const element = document.querySelector<T>(selecteur);
 
@@ -50,23 +58,45 @@ function creerCarte(produit: Produit): HTMLElement {
   prix.className = "prix";
   prix.textContent = formatPrix(produit.prix);
 
+  const reste = produit.stock -
+    quantiteDans(panier, produit.id);
+
+  const stockMessage = document.createElement("p");
+
+  if (produit.stock === 0) {
+    stockMessage.textContent = "Rupture de stock";
+  } else if (reste === 0) {
+    stockMessage.textContent =
+      "Tout le stock est dans votre panier";
+  } else if (reste <= 3) {
+    stockMessage.textContent =
+      `Plus que ${reste} disponible(s)`;
+  } else {
+    stockMessage.textContent =
+      `En stock : ${reste}`;
+  }
+
   const bouton = document.createElement("button");
   bouton.type = "button";
 
   if (produit.stock === 0) {
-  bouton.textContent = "Épuisé";
-  bouton.disabled = true;
-} else {
-  bouton.textContent = "Ajouter au panier";
+    bouton.textContent = "Épuisé";
+    bouton.disabled = true;
+  } else if (reste === 0) {
+    bouton.textContent = "Stock atteint";
+    bouton.disabled = true;
+  } else {
+    bouton.textContent = "Ajouter au panier";
 
-  bouton.addEventListener("click", () => {
-    panier = ajouterAuPanier(panier, produit);
+    bouton.addEventListener("click", () => {
+      panier = ajouterAuPanier(panier, produit);
 
-    afficherPanier();
-  });
-}
+      afficherPanier();
+      afficherCatalogue();
+    });
+  }
 
-  article.append(titre, prix, bouton);
+  article.append(titre, prix, stockMessage, bouton);
 
   return article;
 }
@@ -88,12 +118,7 @@ function afficherCatalogue(): void {
     ...produits.map(creerCarte)
   );
 }
-import {
-  ajouterAuPanier,
-  retirerDuPanier,
-  nombreArticles,
-  totalPanier
-} from "./panier";
+
 
 import type { LignePanier } from "./types";
 
