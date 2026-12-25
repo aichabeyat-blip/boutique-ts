@@ -30,6 +30,12 @@ const compteur =
 const champRecherche =
   trouver<HTMLInputElement>("#recherche");
 
+const messagePanierVide =
+  trouver<HTMLParagraphElement>("#message-panier-vide");
+
+const boutonVider =
+  trouver<HTMLButtonElement>("#vider-panier");
+
 const filtreCategorie =
   trouver<HTMLSelectElement>("#filtre-categorie");
 
@@ -131,7 +137,23 @@ function afficherPanier(): void {
 
   compteur.textContent =
     String(nombreArticles(panier));
+
+  messagePanierVide.hidden =
+    panier.length !== 0;
+
+  boutonVider.disabled =
+    panier.length === 0;
 }
+boutonVider.addEventListener("click", () => {
+  const confirmation = confirm(
+    "Voulez-vous vraiment vider votre panier ?"
+  );
+
+  if (confirmation) {
+    panier = [];
+    afficherPanier();
+  }
+});
 afficherCatalogue();
 afficherPanier();
 function produitsAffiches(): Produit[] {

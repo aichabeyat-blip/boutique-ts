@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    
     <title>Mini-boutique</title>
   </head>
 
@@ -35,12 +36,25 @@
 
       <aside class="panier">
         <h2>Mon panier</h2>
+
         <ul id="lignes-panier"></ul>
+
+        <p id="message-panier-vide">
+          Votre panier est vide.
+        </p>
+
+         
+        <button id="vider-panier" type="button">
+            Vider le panier
+         
+          </button>
+
+         
         <p class="total">
-          Total : <strong id="total">0 F CFA</strong>
+           Total : <strong id="total">0 F CFA</strong>
         </p>
       </aside>
-    </main>
+   </main>
 
     <script type="module" src="/src/main.ts"></script>
   </body>
