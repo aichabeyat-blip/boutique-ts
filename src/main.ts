@@ -1,8 +1,8 @@
 //console.log("La boutique demarre")
 import "./style.css"
 import { catalogue } from "./catalogue"
-import { formatPrix } from "./outile"
-import type { Produit } from "./types"
+import { formatPrix, estTri,trierProduits } from "./outile"
+import type { Produit, LignePanier,Tri } from "./types"
 import {
   ajouterAuPanier,
   retirerDuPanier,
@@ -119,10 +119,8 @@ function afficherCatalogue(): void {
   );
 }
 
-
-import type { LignePanier } from "./types";
-
 let panier: LignePanier[] = [];
+let tri:Tri = "aucun";
 
 function creerLignePanier(
   ligne: LignePanier
@@ -143,6 +141,7 @@ function creerLignePanier(
     afficherPanier();
     afficherCatalogue();
   });
+
 
   const quantite = document.createElement("span");
   quantite.textContent = ` ${ligne.quantite} `;
@@ -231,7 +230,7 @@ function produitsAffiches(): Produit[] {
 
   const categorie = filtreCategorie.value;
 
-  return catalogue.filter(produit => {
+  const filtres = catalogue.filter(produit => {
     const correspondCategorie =
       categorie === "toutes" ||
       produit.categorie === categorie;
@@ -240,7 +239,9 @@ function produitsAffiches(): Produit[] {
       produit.nom.toLowerCase().includes(recherche);
 
     return correspondCategorie && correspondRecherche;
+    
   });
+  return trierProduits(filtres, tri);
 }
 
 champRecherche.addEventListener("input", () => {
@@ -249,5 +250,14 @@ champRecherche.addEventListener("input", () => {
 
 filtreCategorie.addEventListener("change", () => {
   afficherCatalogue();
+});
+
+const choixTri = trouver<HTMLSelectElement>("#tri");
+
+choixTri.addEventListener("change", () => {
+  if (estTri(choixTri.value)) {
+    tri = choixTri.value;
+    afficherCatalogue();
+  }
 });
 
