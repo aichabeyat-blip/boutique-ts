@@ -9,7 +9,11 @@ import {
   nombreArticles,
   totalPanier,
   quantiteDans,
-  changerQuantite
+  changerQuantite,
+  resumeCommande,
+  codeValide,
+  CODE_PROMO,
+  POURCENTAGE_REMISE
 } from "./panier";
 function trouver<T extends HTMLElement>(selecteur: string): T {
   const element = document.querySelector<T>(selecteur);
@@ -46,6 +50,7 @@ const boutonVider =
 
 const filtreCategorie =
   trouver<HTMLSelectElement>("#filtre-categorie");
+
 
 function creerCarte(produit: Produit): HTMLElement {
   const article = document.createElement("article");
@@ -194,6 +199,28 @@ function creerLignePanier(
 
   return li;
 }
+const formulairePromo =
+  trouver<HTMLFormElement>("#form-promo");
+
+const champPromo =
+  trouver<HTMLInputElement>("#code-promo");
+
+const messagePromo =
+  trouver<HTMLParagraphElement>("#message-promo");
+
+const zoneSousTotal =
+  trouver<HTMLElement>("#sous-total");
+
+const zoneRemise =
+  trouver<HTMLElement>("#remise");
+
+const zoneLivraison =
+  trouver<HTMLElement>("#livraison");
+
+const zoneTotalCommande =
+  trouver<HTMLElement>("#total-commande");
+
+let codeApplique = "";
 function afficherPanier(): void {
   listePanier.replaceChildren(
     ...panier.map(creerLignePanier)
@@ -210,7 +237,24 @@ function afficherPanier(): void {
 
   boutonVider.disabled =
     panier.length === 0;
+  const resume = resumeCommande(panier, codeApplique);
+
+zoneSousTotal.textContent =
+  formatPrix(resume.sousTotal);
+
+zoneRemise.textContent =
+  formatPrix(resume.remise);
+
+zoneLivraison.textContent =
+  resume.livraison === 0
+    ? "Offerte"
+    : formatPrix(resume.livraison);
+
+zoneTotalCommande.textContent =
+  formatPrix(resume.total);
+  
 }
+
 boutonVider.addEventListener("click", () => {
   const confirmation = confirm(
     "Voulez-vous vraiment vider votre panier ?"
@@ -259,5 +303,23 @@ choixTri.addEventListener("change", () => {
     tri = choixTri.value;
     afficherCatalogue();
   }
+});
+formulairePromo.addEventListener("submit", event => {
+  event.preventDefault();
+
+  const code = champPromo.value;
+
+  if (codeValide(code)) {
+    codeApplique = CODE_PROMO;
+
+    messagePromo.textContent =
+      `Code ${CODE_PROMO} appliqué : ${POURCENTAGE_REMISE} % de remise.`
+  } else {
+    codeApplique = "";
+
+    messagePromo.textContent = "Code inconnu.";
+  }
+
+  afficherPanier();
 });
 
