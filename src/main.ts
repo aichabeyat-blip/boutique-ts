@@ -1,7 +1,7 @@
 //console.log("La boutique demarre")
 import "./style.css"
 import { catalogue } from "./catalogue"
-import { formatPrix, estTri,trierProduits } from "./outile"
+import { formatPrix, estTri,trierProduits, panierVersTexte ,texteVersPanier } from "./outile"
 import type { Produit, LignePanier,Tri } from "./types"
 import {
   ajouterAuPanier,
@@ -124,7 +124,12 @@ function afficherCatalogue(): void {
   );
 }
 
-let panier: LignePanier[] = [];
+let panier: LignePanier[] =
+  texteVersPanier(
+    localStorage.getItem("boutique-panier"),
+    catalogue
+  );
+
 let tri:Tri = "aucun";
 
 function creerLignePanier(
@@ -252,6 +257,11 @@ zoneLivraison.textContent =
 
 zoneTotalCommande.textContent =
   formatPrix(resume.total);
+
+localStorage.setItem(
+  "boutique-panier",
+  panierVersTexte(panier)
+);
   
 }
 
@@ -264,6 +274,7 @@ boutonVider.addEventListener("click", () => {
     panier = [];
     afficherPanier();
   }
+ 
 });
 afficherCatalogue();
 afficherPanier();
